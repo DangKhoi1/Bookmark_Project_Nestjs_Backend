@@ -24,7 +24,9 @@ model User {
   firstName String?
   lastName  String?
 
-  bookmarks Bookmark[]
+  bookmarks  Bookmark[]
+  categories Category[]
+  tags       Tag[]
 
   @@map("users")
 }
@@ -38,8 +40,60 @@ model Bookmark {
   description String?
   link        String
 
+  isFavorite Boolean @default(false)
+  position   Int     @default(0)
+
   userId Int
-  user   User @relation(fields: [userId], references: [id])
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  categoryId Int?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  tags BookmarkTag[]
 
   @@map("bookmarks")
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  name  String
+  color String @default("#667eea")
+  icon  String @default("📁")
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  bookmarks Bookmark[]
+
+  @@unique([userId, name])
+  @@map("categories")
+}
+
+model Tag {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+
+  name String
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  bookmarks BookmarkTag[]
+
+  @@unique([userId, name])
+  @@map("tags")
+}
+
+model BookmarkTag {
+  bookmarkId Int
+  tagId      Int
+
+  bookmark Bookmark @relation(fields: [bookmarkId], references: [id], onDelete: Cascade)
+  tag      Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([bookmarkId, tagId])
+  @@map("bookmark_tags")
 }
